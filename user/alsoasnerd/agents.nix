@@ -321,6 +321,13 @@ in
     $DRY_RUN_CMD install -d -m 0755 ${config.home.homeDirectory}/.local/state/opencode
   '';
 
+  # Same rule for dsh: ~/.dsh does not exist on a fresh account, so without
+  # this the [commands.dsh] rw_map is skipped and dsh's profiles/sessions
+  # land on the jail's tmpfs home.
+  home.activation.dshDataDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    $DRY_RUN_CMD install -d -m 0755 ${config.home.homeDirectory}/.dsh
+  '';
+
   home.activation.aiUsagebarConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     if [ ! -e ${config.home.homeDirectory}/.config/ai-usagebar/config.toml ]; then
       $DRY_RUN_CMD install -Dm0644 ${aiUsagebarConfig} ${config.home.homeDirectory}/.config/ai-usagebar/config.toml
