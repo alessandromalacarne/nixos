@@ -99,6 +99,12 @@ let
       "${config.home.homeDirectory}/.local/state/opencode",
     ]
 
+    # dsh keeps profiles, sessions and logs under ~/.dsh (DSH_HOME), which
+    # no global rw_map covers; its shared ~/.agents root is already mapped
+    # globally, so .dsh is the only dir this layer needs.
+    [commands.dsh]
+    rw_maps = [ "${config.home.homeDirectory}/.dsh" ]
+
     # freebuff keeps everything under ~/.config/manicode (FREEBUFF_CONFIG_DIR,
     # default <home>/.config/manicode), which the global rw_maps already cover,
     # so it needs no [commands.freebuff] layer.
@@ -245,6 +251,7 @@ in
     agents.antigravity-cli
     agents.freebuff
     agents.openchamber
+    agents.dsh
 
     (mkJailedAgent {
       name = "jailed-opencode";
@@ -273,6 +280,10 @@ in
     (mkJailedAgent {
       name = "jailed-openchamber";
       command = "openchamber";
+    })
+    (mkJailedAgent {
+      name = "jailed-dsh";
+      command = "dsh";
     })
   ];
 
