@@ -88,6 +88,17 @@ let
     [commands.agy]
     rw_maps = [ "${config.home.homeDirectory}/.gemini" ]
 
+    # openchamber persists under ~/.config/openchamber, already covered by
+    # the global rw_maps, but it launches a managed opencode2 server whose
+    # state dirs are only mapped under [commands.opencode2]; without this
+    # layer that child server would fall back to the jail's tmpfs home.
+    [commands.openchamber]
+    rw_maps = [
+      "${config.home.homeDirectory}/.opencode",
+      "${config.home.homeDirectory}/.local/share/opencode",
+      "${config.home.homeDirectory}/.local/state/opencode",
+    ]
+
     # freebuff keeps everything under ~/.config/manicode (FREEBUFF_CONFIG_DIR,
     # default <home>/.config/manicode), which the global rw_maps already cover,
     # so it needs no [commands.freebuff] layer.
@@ -233,6 +244,7 @@ in
     agents.cursor-agent
     agents.antigravity-cli
     agents.freebuff
+    agents.openchamber
 
     (mkJailedAgent {
       name = "jailed-opencode";
@@ -257,6 +269,10 @@ in
     (mkJailedAgent {
       name = "jailed-agy";
       command = "agy";
+    })
+    (mkJailedAgent {
+      name = "jailed-openchamber";
+      command = "openchamber";
     })
   ];
 
