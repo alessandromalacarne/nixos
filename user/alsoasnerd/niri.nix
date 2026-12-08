@@ -46,6 +46,10 @@ in
 
       spawn-at-startup = [
         { command = [ "${noctalia}/bin/noctalia" ]; }
+        # Dictation is a background service: --toggle talks to the running
+        # instance over a /tmp socket, so it has to exist before the first
+        # keypress.
+        { command = [ "fluidvoice" ]; }
       ];
 
       hotkey-overlay.skip-at-startup = true;
@@ -78,6 +82,23 @@ in
           "msg"
           "session"
           "lock"
+        ];
+
+        # Dictation (FluidVoice). Upstream documents Ctrl+Mod+Space and
+        # Ctrl+Alt+Space, but Mod is Alt here, so both names are the same
+        # chord; the AI variant moves one modifier up. "Paste last" avoids
+        # Mod+Shift+V, which swaps floating/tiling focus.
+        "Mod+Ctrl+Space".action.spawn = [
+          "fluidvoice"
+          "--toggle"
+        ];
+        "Mod+Ctrl+Shift+Space".action.spawn = [
+          "fluidvoice"
+          "--toggle-ai"
+        ];
+        "Super+V".action.spawn = [
+          "fluidvoice"
+          "--paste-last"
         ];
 
         "XF86AudioRaiseVolume".action.spawn-sh = [ "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0" ];

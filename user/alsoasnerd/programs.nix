@@ -171,6 +171,8 @@ in
     steam
     cemu
 
+    (callPackage ./pkgs/fluidvoice.nix { })
+
     (writeShellScriptBin "Maya" ''
       API_PORT=7777 ROCKET_ADDRESS=0.0.0.0 MayaAPI
     '')
