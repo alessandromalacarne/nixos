@@ -129,13 +129,14 @@ let
       command,
       localBin ? false,
       gitSsh ? false,
+      extraEnv ? [ ],
     }:
     pkgs.writeShellApplication {
       inherit name;
       text = ''
         ${lib.optionalString localBin ''export PATH="${config.home.homeDirectory}/.local/bin:$PATH"''}
         exec ${aiJail}/bin/ai-jail \
-          ${lib.optionalString gitSsh ''--env "GIT_SSH_COMMAND=ssh -F /dev/null" ''}--docker ${command} "$@"
+          ${lib.optionalString gitSsh ''--env "GIT_SSH_COMMAND=ssh -F /dev/null" ''}${lib.concatMapStrings (entry: ''--env "${entry}" '') extraEnv}--docker ${command} "$@"
       '';
     };
 
@@ -280,6 +281,7 @@ in
     (mkJailedAgent {
       name = "jailed-openchamber";
       command = "openchamber";
+      extraEnv = [ "OPENCHAMBER_ALLOW_REMOTE_OPENAI_COMPAT_URLS=true" ];
     })
     (mkJailedAgent {
       name = "jailed-dsh";
