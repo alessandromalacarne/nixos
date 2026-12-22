@@ -180,6 +180,12 @@
             nixpkgs.config.permittedInsecurePackages = [
               "electron-33.4.11"
               "electron-36.9.5"
+              # virtchd (libvirt's Cloud Hypervisor daemon) pulls in
+              # cloud-hypervisor, flagged insecure in newer nixpkgs
+              # (GHSA-v7p5-939x-236r: guest-triggered QCOW2 corruption).
+              # No Cloud Hypervisor guests are run here, so accept it
+              # rather than block the whole system build.
+              "cloud-hypervisor-53.1"
             ];
             nixpkgs.overlays = [
               inputs.oskars-dotfiles.overlays.spotx
