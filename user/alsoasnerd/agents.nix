@@ -108,6 +108,9 @@ let
     # own config/userData lives under ~/.config, already covered globally;
     # the opencode state dirs are the same ones its managed server writes.
     [commands.openchamber-desktop]
+    # Mesa's GBM loader looks under /run/opengl-driver, which the jail does
+    # not otherwise expose; without this the GPU path fails to open DRI.
+    ro_maps = [ "/run/opengl-driver" ]
     rw_maps = [
       "${config.home.homeDirectory}/.opencode",
       "${config.home.homeDirectory}/.local/share/opencode",
@@ -303,9 +306,13 @@ in
     # Electron GUI inside the jail: --display passes the validated Wayland
     # socket (niri) and --gpu the GPU devices, without which the desktop
     # either fails to start or falls back to software rendering.
+    # --no-sandbox: the packaged chrome-sandbox helper sits in the immutable
+    # store (owned by the build user, mode 0555), so Electron's SUID-sandbox
+    # check FATALs before startup; bwrap already provides the isolation
+    # Chromium's own sandbox would add here.
     (mkJailedAgent {
       name = "jailed-ocd";
-      command = "openchamber-desktop";
+      command = "openchamber-desktop --no-sandbox";
       extraArgs = [
         "--display"
         "--gpu"
