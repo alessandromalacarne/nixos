@@ -155,7 +155,7 @@ let
       text = ''
         ${lib.optionalString localBin ''export PATH="${config.home.homeDirectory}/.local/bin:$PATH"''}
         exec ${aiJail}/bin/ai-jail \
-          ${lib.optionalString gitSsh ''--env "GIT_SSH_COMMAND=ssh -F /dev/null" ''}${lib.concatMapStrings (entry: ''--env "${entry}" '') extraEnv}${lib.concatMapStrings (arg: "${arg} ") extraArgs}--docker ${command} "$@"
+          ${lib.optionalString gitSsh ''--env "GIT_SSH_COMMAND=ssh -F /dev/null" ''}${lib.concatMapStrings (entry: ''--env "${entry}" '') extraEnv}${lib.concatMapStrings (arg: "${arg} ") extraArgs}${command} "$@"
       '';
     };
 
