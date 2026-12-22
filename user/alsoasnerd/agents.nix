@@ -304,8 +304,10 @@ in
       extraEnv = [ "OPENCHAMBER_ALLOW_REMOTE_OPENAI_COMPAT_URLS=true" ];
     })
     # Electron GUI inside the jail: --display passes the validated Wayland
-    # socket (niri) and --gpu the GPU devices, without which the desktop
-    # either fails to start or falls back to software rendering.
+    # socket (niri), --gpu the GPU devices, and --audio the PipeWire/
+    # PulseAudio sockets plus /dev/snd for microphone input (dictation);
+    # without them the desktop fails to start, renders in software, or
+    # cannot capture audio.
     # --no-sandbox: the packaged chrome-sandbox helper sits in the immutable
     # store (owned by the build user, mode 0555), so Electron's SUID-sandbox
     # check FATALs before startup; bwrap already provides the isolation
@@ -316,6 +318,7 @@ in
       extraArgs = [
         "--display"
         "--gpu"
+        "--audio"
       ];
       extraEnv = [ "OPENCHAMBER_ALLOW_REMOTE_OPENAI_COMPAT_URLS=true" ];
     })
