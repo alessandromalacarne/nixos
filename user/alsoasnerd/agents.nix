@@ -312,6 +312,9 @@ in
     # store (owned by the build user, mode 0555), so Electron's SUID-sandbox
     # check FATALs before startup; bwrap already provides the isolation
     # Chromium's own sandbox would add here.
+    # LD_LIBRARY_PATH: the bundled sherpa-onnx native addon (dictation) is
+    # shipped unpatched (dontFixup), so dlopen cannot find libstdc++.so.6
+    # inside the jail; expose the C++ runtime from stdenv explicitly.
     (mkJailedAgent {
       name = "jailed-ocd";
       command = "openchamber-desktop --no-sandbox";
@@ -320,7 +323,10 @@ in
         "--gpu"
         "--audio"
       ];
-      extraEnv = [ "OPENCHAMBER_ALLOW_REMOTE_OPENAI_COMPAT_URLS=true" ];
+      extraEnv = [
+        "OPENCHAMBER_ALLOW_REMOTE_OPENAI_COMPAT_URLS=true"
+        "LD_LIBRARY_PATH=${pkgs.stdenv.cc.cc.lib}/lib"
+      ];
     })
     (mkJailedAgent {
       name = "jailed-dsh";
