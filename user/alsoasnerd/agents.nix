@@ -305,11 +305,12 @@ in
     })
     # Electron GUI inside the jail: --display passes the validated Wayland
     # socket (niri), --gpu the GPU devices, and --audio the PipeWire/
-    # PulseAudio sockets plus /dev/snd for microphone input (dictation),
-    # and --systemd-user the session bus (DBus), without which Chromium
-    # cannot parse DBUS_SESSION_BUS_ADDRESS and the notifier/voice paths
-    # that go through portals fail; without the rest the desktop fails to
-    # start, renders in software, or cannot capture audio.
+    # PulseAudio sockets plus /dev/snd for microphone input (dictation);
+    # without them the desktop fails to start, renders in software, or
+    # cannot capture audio. Deliberately no --systemd-user: the session
+    # bus would let jailed code create host user services, and the D-Bus
+    # errors it causes (bus parse, notifier transport) do not affect
+    # capture, which goes through PulseAudio/PipeWire directly.
     # --no-sandbox: the packaged chrome-sandbox helper sits in the immutable
     # store (owned by the build user, mode 0555), so Electron's SUID-sandbox
     # check FATALs before startup; bwrap already provides the isolation
@@ -324,7 +325,6 @@ in
         "--display"
         "--gpu"
         "--audio"
-        "--systemd-user"
       ];
       extraEnv = [
         "OPENCHAMBER_ALLOW_REMOTE_OPENAI_COMPAT_URLS=true"
