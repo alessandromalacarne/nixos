@@ -27,6 +27,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     llm-agents.url = "github:numtide/llm-agents.nix";
+    # Official OpenChamber flake: provides the Electron desktop build
+    # (`packages.openchamber-desktop`) that llm-agents does not ship. Its own
+    # nixpkgs/opencode pins stay unfollowed — the desktop asserts its pinned
+    # Electron major against its nixpkgs, which stable may not carry yet.
+    openchamber.url = "github:openchamber/openchamber";
     antigravity-nix = {
       url = "github:jacopone/antigravity-nix";
       inputs.nixpkgs.follows = "nixpkgs";

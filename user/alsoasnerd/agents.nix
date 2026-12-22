@@ -27,6 +27,10 @@ let
   aiUsagebar = inputs.ai-usagebar.packages.${system}.default;
   agents = inputs."llm-agents".packages.${system};
 
+  # Official OpenChamber desktop (Electron GUI) from openchamber/openchamber;
+  # llm-agents ships only the CLI/server build used by jailed-openchamber.
+  openchamberDesktop = inputs.openchamber.packages.${system}.openchamber-desktop;
+
   # ai-jail exposes the host store read-only plus the user and system
   # profiles, so every tool already reachable on PATH works inside the jail
   # and project dependencies never need to be listed anywhere.
@@ -99,6 +103,17 @@ let
       "${config.home.homeDirectory}/.local/state/opencode",
     ]
 
+    # The desktop build is a separate binary, so ai-jail matches this layer
+    # by the `openchamber-desktop` token, not by [commands.openchamber]. Its
+    # own config/userData lives under ~/.config, already covered globally;
+    # the opencode state dirs are the same ones its managed server writes.
+    [commands.openchamber-desktop]
+    rw_maps = [
+      "${config.home.homeDirectory}/.opencode",
+      "${config.home.homeDirectory}/.local/share/opencode",
+      "${config.home.homeDirectory}/.local/state/opencode",
+    ]
+
     # dsh keeps profiles, sessions and logs under ~/.dsh (DSH_HOME), which
     # no global rw_map covers; its shared ~/.agents root is already mapped
     # globally, so .dsh is the only dir this layer needs.
@@ -130,13 +145,14 @@ let
       localBin ? false,
       gitSsh ? false,
       extraEnv ? [ ],
+      extraArgs ? [ ],
     }:
     pkgs.writeShellApplication {
       inherit name;
       text = ''
         ${lib.optionalString localBin ''export PATH="${config.home.homeDirectory}/.local/bin:$PATH"''}
         exec ${aiJail}/bin/ai-jail \
-          ${lib.optionalString gitSsh ''--env "GIT_SSH_COMMAND=ssh -F /dev/null" ''}${lib.concatMapStrings (entry: ''--env "${entry}" '') extraEnv}--docker ${command} "$@"
+          ${lib.optionalString gitSsh ''--env "GIT_SSH_COMMAND=ssh -F /dev/null" ''}${lib.concatMapStrings (entry: ''--env "${entry}" '') extraEnv}${lib.concatMapStrings (arg: "${arg} ") extraArgs}--docker ${command} "$@"
       '';
     };
 
@@ -252,6 +268,7 @@ in
     agents.antigravity-cli
     agents.freebuff
     agents.openchamber
+    openchamberDesktop
     agents.dsh
 
     (mkJailedAgent {
@@ -281,6 +298,18 @@ in
     (mkJailedAgent {
       name = "jailed-openchamber";
       command = "openchamber";
+      extraEnv = [ "OPENCHAMBER_ALLOW_REMOTE_OPENAI_COMPAT_URLS=true" ];
+    })
+    # Electron GUI inside the jail: --display passes the validated Wayland
+    # socket (niri) and --gpu the GPU devices, without which the desktop
+    # either fails to start or falls back to software rendering.
+    (mkJailedAgent {
+      name = "jailed-ocd";
+      command = "openchamber-desktop";
+      extraArgs = [
+        "--display"
+        "--gpu"
+      ];
       extraEnv = [ "OPENCHAMBER_ALLOW_REMOTE_OPENAI_COMPAT_URLS=true" ];
     })
     (mkJailedAgent {
