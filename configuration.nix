@@ -36,6 +36,7 @@
     ./modules/services/speech.nix
     ./modules/services/pihole.nix
     # ./modules/services/ollama.nix
+    ./modules/services/llama-cpp.nix
   ];
 
   nix = {
