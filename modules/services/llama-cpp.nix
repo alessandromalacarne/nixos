@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 with pkgs;
 {
@@ -44,6 +44,13 @@ with pkgs;
 
   # NVIDIA PRIME offload (hybrid graphics: AMD iGPU + NVIDIA dGPU),
   # same variables as ollama.nix.
+  # CUDA initialization fails inside the upstream unit's user namespace
+  # ("failed to initialize CUDA: system has unsupported display driver /
+  # cuda driver combination", observed in the service journal while the
+  # same binary works from a shell). DynamicUser stays on; only the
+  # namespace goes.
+  systemd.services.llama-cpp.serviceConfig.PrivateUsers = lib.mkForce false;
+
   systemd.services.llama-cpp.environment = {
     __NV_PRIME_RENDER_OFFLOAD = "1";
     __NV_PRIME_RENDER_OFFLOAD_DESTINATION = "nvidia";
